@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - Génération d'Images Aléatoires</title>
+    <style>
+        .images-container {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .image-item {
+            max-width: 300px;
+            text-align: center;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .image-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        img {
+            width: 100%;
+            height: auto;
+            border-bottom: 3px solid #eee;
+        }
+
+        .image-label {
+            background-color: #eee;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Génération d'Images Aléatoires</h1>
+    <div>
+        <label for="num-images">Nombre d'images à afficher :</label>
+        <input type="number" id="num-images" value="1">
+        <button id="generate-button">Générer les images</button>
+    </div>
+
+    <div class="images-container" id="images-container"></div>
+
+    <script>
+        document.getElementById('generate-button').addEventListener('click', function () {
+            const numImages = document.getElementById('num-images').value;
+            const imagesContainer = document.getElementById('images-container');
+
+            // Clear any previous images
+            imagesContainer.innerHTML = '';
+
+            // Vérification du nombre d'images
+            if (isNaN(numImages) || numImages <= 0) {
+                alert("Veuillez entrer un nombre valide supérieur à 0.");
+                return;
+            }
+
+            // Vérifier si le nombre d'images est supérieur à 20
+            if (numImages > 20) {
+                alert("Le nombre d'images est trop grand. Maximum autorisé : 20.");
+                return;
+            }
+
+            // Générer les images
+            for (let i = 0; i < numImages; i++) {
+                const img = document.createElement('img');
+                img.src = `https://picsum.photos/300/200?random=${Math.random()}`;
+                img.alt = `Image aléatoire ${i + 1}`;
+
+                const imageItem = document.createElement('div');
+                imageItem.classList.add('image-item');
+
+                const label = document.createElement('p');
+                label.textContent = `Image aléatoire ${i + 1}`;
+                label.classList.add('image-label');
+
+                imageItem.appendChild(img);
+                imageItem.appendChild(label);
+
+                imagesContainer.appendChild(imageItem);
+            }
+        });
+    </script>
+</body>
+
+</html>

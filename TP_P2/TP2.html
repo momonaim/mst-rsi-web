@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP2 - Affichage de la Météo</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            text-align: center;
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            width: 100%;
+            max-width: 250px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #bb3c2e;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        button:hover {
+            background-color: #e6720c;
+        }
+
+        .weather-info {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            display: none;
+            width: -webkit-fill-available;
+        }
+
+        .error {
+            color: red;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        #error-message {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Informations de la Météo</h1>
+        <input type="text" id="cityInput" placeholder="Entrez une ville">
+        <button onclick="getWeather()">Voir la météo</button>
+        <div id="weatherInfo" class="weather-info">
+        </div>
+        <div id="error-message" class="error">Ville non trouvée. Essayez à nouveau.</div>
+    </div>
+
+    <script>
+        async function getWeather() {
+            const city = document.getElementById('cityInput').value.trim();
+            const weatherInfoDiv = document.getElementById('weatherInfo');
+            const errorMessageDiv = document.getElementById('error-message');
+
+            // Clear previous results and error messages
+            weatherInfoDiv.style.display = 'none';
+            errorMessageDiv.style.display = 'none';
+
+            if (!city) {
+                errorMessageDiv.style.display = 'block';
+                errorMessageDiv.textContent = 'Veuillez entrer une ville.';
+                return;
+            }
+
+            try {
+                // Obtenir les coordonnées de la ville
+                const geoResponse = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=fr&format=json`);
+                const geoData = await geoResponse.json();
+                if (!geoData.results || geoData.results.length === 0) {
+                    errorMessageDiv.style.display = 'block';
+                    errorMessageDiv.textContent = 'Ville non trouvée. Essayez à nouveau.';
+                    return;
+                }
+
+                const { latitude, longitude } = geoData.results[0];
+
+                // Obtenir les données météorologiques
+                const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+                const weatherData = await weatherResponse.json();
+
+                const { current_weather } = weatherData;
+                const { temperature, windspeed, winddirection } = current_weather;
+
+                weatherInfoDiv.innerHTML = `
+                    <h2>Météo à ${city}</h2>
+                    <p>Température actuelle : ${temperature}°C</p>
+                    <p>Vitesse du vent : ${windspeed} km/h</p>
+                    <p>Direction du vent : ${winddirection}°</p>
+                `;
+                weatherInfoDiv.style.display = 'block';
+            } catch (error) {
+                console.error('Erreur lors de la récupération des données météorologiques', error);
+                errorMessageDiv.style.display = 'block';
+                errorMessageDiv.textContent = 'Erreur lors de la récupération des données météorologiques.';
+            }
+        }
+    </script>
+</body>
+
+</html>

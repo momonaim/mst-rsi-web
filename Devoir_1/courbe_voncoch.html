@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courbe de Von Koch</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        label,
+        input,
+        button {
+            font-size: 16px;
+            margin: 10px;
+        }
+
+        button {
+            padding: 8px 12px;
+            background-color: #904f13;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #553110;
+        }
+
+        canvas {
+            border: 2px solid #904f13;
+            background-color: white;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 2px 2px 10px rgba(31, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Courbe de Von Koch</h2>
+    <label for="iterations">Nombre d'itérations :</label>
+    <input type="number" id="iterations" value="0" min="0" max="10">
+    <br>
+    <button onclick="tracerKoch()">Génerer la courbe de voncoch</button>
+    <canvas id="canvas" width="800" height="400"></canvas>
+
+    <script>
+        function tracerSegment(ctx, x1, y1, x2, y2, depth) {
+            if (depth === 0) {
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                return;
+            }
+
+            let dx = (x2 - x1) / 3;
+            let dy = (y2 - y1) / 3;
+
+            let xA = x1 + dx;
+            let yA = y1 + dy;
+            let xB = x1 + 2 * dx;
+            let yB = y1 + 2 * dy;
+
+            let angle = -Math.PI / 3;
+            let xC = xA + (xB - xA) * Math.cos(angle) - (yB - yA) * Math.sin(angle);
+            let yC = yA + (xB - xA) * Math.sin(angle) + (yB - yA) * Math.cos(angle);
+
+            tracerSegment(ctx, x1, y1, xA, yA, depth - 1);
+            tracerSegment(ctx, xA, yA, xC, yC, depth - 1);
+            tracerSegment(ctx, xC, yC, xB, yB, depth - 1);
+            tracerSegment(ctx, xB, yB, x2, y2, depth - 1);
+        }
+
+        function tracerKoch() {
+            let canvas = document.getElementById("canvas");
+            let ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            let iterations = parseInt(document.getElementById("iterations").value);
+            tracerSegment(ctx, 100, 300, 700, 300, iterations);
+            ctx.stroke();
+        }
+    </script>
+</body>
+
+</html>

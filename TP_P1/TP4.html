@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP4 - Générateur de Mots Aléatoires</title>
+
+</head>
+
+<body>
+    <div class="container">
+        <h1>Générateur de Mots Aléatoires</h1>
+        <label for="length">Longueur de la chaîne :</label>
+        <input type="number" id="length" value="5" min="1">
+        <button onclick="generateWord()">Générer un mot</button>
+        <h2>Mot aléatoire : <span id="randomWord"></span></h2>
+    </div>
+
+    <script>
+        function generateWord() {
+            const length = document.getElementById('length').value;
+            const characters = 'abcdefghijklmnopqrstuvwxyz';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            document.getElementById('randomWord').textContent = result;
+        }
+    </script>
+</body>
+
+</html>

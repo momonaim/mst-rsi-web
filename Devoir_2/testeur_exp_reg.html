@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testeur d'Expressions Régulières</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .container {
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        textarea,
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px 0;
+            box-sizing: border-box;
+        }
+
+        .options {
+            margin: 15px 0;
+        }
+
+        .actions {
+            margin: 15px 0;
+        }
+
+        .result {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            min-height: 50px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>TESTEUR D'EXPRESSIONS REGULIERES</h1>
+        <h2>EN JAVASCRIPT</h2>
+
+        <div>
+            <label for="regex"><strong>Expression régulière :</strong></label><br>
+            <input type="text" id="regex" value="/\d{2}/">
+        </div>
+
+        <div class="options">
+            <strong>Options :</strong><br>
+            <label><input type="checkbox" id="global"> g:</label>
+            <label><input type="checkbox" id="ignoreCase"> i:</label>
+        </div>
+
+        <div>
+            <label for="testString"><strong>Chaine à tester :</strong></label><br>
+            <textarea id="testString" rows="1">Master RSI 2024-2025 Mouadili</textarea>
+        </div>
+
+        <div class="actions">
+            <strong>Type action :</strong><br>
+            <label><input type="radio" name="action" value="extract" checked> Extraire :</label>
+            <label><input type="radio" name="action" value="replace"> Remplacer :</label>
+            <input type="text" id="replaceWith" style="width: 200px; display: none;">
+        </div>
+
+        <button id="testButton">Résultat du test</button>
+
+        <hr>
+
+        <textarea class="result" id="result" rows="6" readonly></textarea>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

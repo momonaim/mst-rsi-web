@@ -1,0 +1,54 @@
+body {
+    font-family: 'Times New Roman', Times, serif, Arial, Helvetica, sans-serif;
+    margin: 20px;
+    padding: 20px;
+}
+
+fieldset {
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+legend {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #333;
+    padding: 0 10px;
+}
+
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+li {
+    margin-bottom: 10px;
+}
+
+.photo {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+a {
+    color: #007BFF;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.project-details {
+    margin-left: 20px;
+    font-style: italic;
+    padding-top: 1rem;
+    color: #555;
+}
+
+.project-details li {
+    list-style-type: disc;
+}

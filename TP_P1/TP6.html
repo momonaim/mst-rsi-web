@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP06 - Éditeur HTML CSS JS</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr auto;
+            height: 100vh;
+            gap: 5px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+            resize: none;
+            border: none;
+        }
+
+        .html-box {
+            background-color: #ffe4e1;
+        }
+
+        .css-box {
+            background-color: #e0ffff;
+        }
+
+        .js-box {
+            background-color: #fffacd;
+        }
+
+        .result-box {
+            background-color: #f0fff0;
+        }
+
+        .output {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .btn-container {
+            grid-column: span 2;
+            text-align: center;
+            padding: 10px;
+            background-color: #ddd;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="html-box">
+            <h3>HTML</h3>
+            <textarea id="html-code"><h1>Hello World</h1></textarea>
+        </div>
+        <div class="css-box">
+            <h3>CSS</h3>
+            <textarea id="css-code">h1 { color: red; }</textarea>
+        </div>
+        <div class="js-box">
+            <h3>JavaScript</h3>
+            <textarea id="js-code">console.log("Hello World");</textarea>
+        </div>
+        <div class="result-box">
+            <h3>Résultat</h3>
+            <iframe title="output" id="output" class="output"></iframe>
+        </div>
+        <div class="btn-container">
+            <button onclick="runCode()">Exécuter</button>
+        </div>
+    </div>
+
+    <script>
+        function runCode() {
+            const html = document.getElementById("html-code").value;
+            const css = "<style>" + document.getElementById("css-code").value + "</style>";
+            const js = "<script>" + document.getElementById("js-code").value + "<\/script>";
+            const result = html + css + js;
+
+            const outputFrame = document.getElementById("output");
+            outputFrame.srcdoc = result;
+        }
+    </script>
+</body>
+
+</html>

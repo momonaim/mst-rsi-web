@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP5 - Gestion de tâches</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        input {
+            padding: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 5px 10px;
+            margin-left: 10px;
+        }
+
+        .task {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .task span {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .completed {
+            color: green;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Gestion de tâches</h1>
+    <input type="text" id="taskInput" placeholder="Ajouter une nouvelle tâche">
+    <button onclick="addTask()">Ajouter une tâche</button>
+
+    <div id="taskList"></div>
+
+    <script>
+        // Fonction pour ajouter une tâche
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const taskText = taskInput.value.trim();
+
+            if (taskText === '') {
+                alert('Veuillez entrer une tâche.');
+                return;
+            }
+
+            const taskList = document.getElementById('taskList');
+
+            // Créer un élément div pour la tâche
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task';
+
+            // Ajouter le texte de la tâche
+            const taskSpan = document.createElement('span');
+            taskSpan.textContent = taskText;
+
+            // Bouton "Réalisé"
+            const completeButton = document.createElement('button');
+            completeButton.textContent = 'Réalisé';
+            completeButton.onclick = function () {
+                taskSpan.classList.toggle('completed');
+            };
+
+            // Bouton "Supprimer"
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = 'Supprimer';
+            deleteButton.onclick = function () {
+                taskList.removeChild(taskDiv);
+            };
+
+            // Ajouter les éléments au div de la tâche
+            taskDiv.appendChild(taskSpan);
+            taskDiv.appendChild(completeButton);
+            taskDiv.appendChild(deleteButton);
+
+            // Ajouter la tâche à la liste
+            taskList.appendChild(taskDiv);
+
+            // Réinitialiser l'entrée
+            taskInput.value = '';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP1 - Proverbe Aléatoire</title>
+</head>
+
+<body>
+    <h1>Génération de proverbe aléatoire</h1>
+    <p id="proverbe"></p>
+    <button onclick="genererProverbe()">Générer proverbe</button>
+
+    <script>
+        const proverbes = [
+            "On peut être intelligent toute sa vie et stupide un instant.",
+            "Il ne faut pas vendre la peau de l’ours avant de l’avoir tué.",
+            "Mieux vaut prévenir que guérir.",
+            "Petit à petit, l’oiseau fait son nid.",
+            "Qui ne tente rien n’a rien.",
+            "L’habit ne fait pas le moine.",
+            "Après la pluie, le beau temps.",
+            "Rien ne sert de courir, il faut partir à point."
+        ];
+
+        function genererProverbe() {
+            const indexAleatoire = Math.floor(Math.random() * proverbes.length);
+            const proverbe = proverbes[indexAleatoire];
+            document.getElementById("proverbe").textContent = proverbe;
+        }
+
+    </script>
+</body>
+
+</html>

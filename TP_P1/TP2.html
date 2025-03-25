@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP2 - Simple Calculatrice</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .calculatrice {
+            display: inline-block;
+            background-color: #e0e0e0;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        #ecran {
+            width: 100%;
+            height: 40px;
+            font-size: 18px;
+            margin-bottom: 10px;
+            padding: 5px;
+            text-align: right;
+        }
+
+        .touches {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            height: 50px;
+            font-size: 18px;
+            background-color: #f4f4f4;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #dcdcdc;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Simple Calculatrice :</h1>
+    <div class="calculatrice">
+        <input title="id" type="text" id="ecran" readonly>
+        <div class="touches">
+            <button onclick="ajouterValeur('7')">7</button>
+            <button onclick="ajouterValeur('8')">8</button>
+            <button onclick="ajouterValeur('9')">9</button>
+            <button onclick="ajouterValeur('+')">+</button>
+
+            <button onclick="ajouterValeur('4')">4</button>
+            <button onclick="ajouterValeur('5')">5</button>
+            <button onclick="ajouterValeur('6')">6</button>
+            <button onclick="ajouterValeur('-')">-</button>
+
+            <button onclick="ajouterValeur('1')">1</button>
+            <button onclick="ajouterValeur('2')">2</button>
+            <button onclick="ajouterValeur('3')">3</button>
+            <button onclick="ajouterValeur('*')">*</button>
+
+            <button onclick="ajouterValeur('0')">0</button>
+            <button onclick="ajouterValeur('.')">.</button>
+            <button onclick="calculer()">=</button>
+            <button onclick="ajouterValeur('/')">/</button>
+
+            <button onclick="effacer()">C</button>
+        </div>
+    </div>
+
+    <script>
+        function ajouterValeur(valeur) {
+            document.getElementById('ecran').value += valeur;
+        }
+
+        function calculer() {
+            try {
+                document.getElementById('ecran').value = eval(document.getElementById('ecran').value);
+            } catch (e) {
+                document.getElementById('ecran').value = "Erreur";
+            }
+        }
+
+        function effacer() {
+            document.getElementById('ecran').value = '';
+        }
+
+    </script>
+</body>
+
+</html>
