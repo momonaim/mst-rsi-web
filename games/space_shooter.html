@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Elegant Neon Plane Shooter</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: monospace;
+            -webkit-user-select: none;
+            user-select: none;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-container {
+            position: relative;
+            width: 480px;
+            height: 640px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px 10px lime;
+            border-radius: 18px;
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+            background: radial-gradient(ellipse at center, #050505 0%, #000 80%);
+            filter: drop-shadow(0 0 3px lime);
+            border-radius: 12px;
+        }
+
+        @media (max-width: 600px),
+        (max-height: 700px) {
+            .game-container {
+                width: 100vw;
+                height: 100vh;
+                min-width: 0;
+                min-height: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            canvas {
+                width: 100vw !important;
+                height: 100vh !important;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="game-container">
+        <canvas id="game" width="480" height="640"></canvas>
+    </div>
+
+    <script>
+        (() => {
+            const canvas = document.getElementById("game");
+            const ctx = canvas.getContext("2d");
+            const isMobile = window.matchMedia('(max-width: 600px), (max-height: 700px)').matches;
+            let W = isMobile ? window.innerWidth : 480;
+            let H = isMobile ? window.innerHeight : 640;
+            canvas.width = W;
+            canvas.height = H;
+
+            // On mobile, update canvas size on orientation change or resize
+            if (isMobile) {
+                window.addEventListener('resize', () => {
+                    W = window.innerWidth;
+                    H = window.innerHeight;
+                    canvas.width = W;
+                    canvas.height = H;
+                });
+            }
+
+            // Background stars
+            const starsCount = 120;
+            const stars = [];
+            for (let i = 0; i < starsCount; i++) {
+                stars.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    radius: Math.random() * 1.2 + 0.4,
+                    alpha: Math.random() * 0.7 + 0.3,
+                    speed: 0.1 + Math.random() * 0.3,
+                });
+            }
+
+            // Player
+            const player = {
+                x: W / 2,
+                y: H - 90,
+                size: 28,
+                speed: 6,
+                angle: 0,  // for smooth rotation effect
+            };
+
+            // Controls & keys
+            let keys = {};
+
+            // Bullets
+            const bullets = [];
+            const bulletSpeed = 12;
+
+            // Enemies
+            const enemies = [];
+            const enemyTypes = [
+                { color: '#FF3B3B', speed: 1.8, size: 24, points: 10 },    // red - slow
+                { color: '#FF9933', speed: 3.2, size: 18, points: 15 },    // orange - medium
+                { color: '#BA33FF', speed: 4.6, size: 14, points: 20 },    // purple - fast
+            ];
+
+            // Buffs (multi-shot)
+            const buffs = [];
+            const buffDurationFrames = 300; // about 5 seconds @60fps
+            let multiShot = false;
+            let buffTimer = 0;
+
+            // Explosions
+            const explosions = [];
+
+            // Score
+            let score = 0;
+            let highScore = localStorage.getItem('neonPlaneHighScore') || 0;
+
+            // Timers
+            let lastShootTime = 0;
+            const shootInterval = 280;
+            let lastEnemySpawn = 0;
+            let enemySpawnInterval = 900;
+            let lastBuffSpawn = 0;
+            const buffSpawnInterval = 8000;
+
+            // Helper: draw glowing triangle
+            function drawTriangle(x, y, size, color, direction = 'up', glow = true) {
+                ctx.save();
+                ctx.translate(x, y);
+                if (direction === 'down') ctx.rotate(Math.PI);
+                ctx.beginPath();
+                ctx.moveTo(0, -size);
+                ctx.lineTo(size * 0.75, size);
+                ctx.lineTo(-size * 0.75, size);
+                ctx.closePath();
+                if (glow) {
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 20;
+                }
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Draw glowing circle (for buffs, stars, explosions)
+            function drawCircle(x, y, r, color, glow = true) {
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                if (glow) {
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 20;
+                }
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+
+            // Draw text with glow
+            function drawText(text, x, y, size = 22, color = 'lime') {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = color;
+                ctx.font = `${size}px monospace`;
+                ctx.fillText(text, x, y);
+                ctx.shadowBlur = 0;
+            }
+
+            // Spawn enemy with easing X (spawn at random X with smooth easing)
+            function spawnEnemy() {
+                const type = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+                const x = Math.random() * (W - 60) + 30;
+                enemies.push({
+                    x,
+                    y: -30,
+                    size: type.size,
+                    speed: type.speed,
+                    color: type.color,
+                    points: type.points,
+                    easeY: 0,
+                });
+            }
+
+            // Spawn buff
+            function spawnBuff() {
+                buffs.push({
+                    x: Math.random() * (W - 40) + 20,
+                    y: -25,
+                    size: 12,
+                    speed: 2,
+                    color: 'cyan',
+                    pulse: 0,
+                });
+            }
+
+            // Auto-shoot bullets
+            function autoShoot(time) {
+                if (time - lastShootTime > shootInterval) {
+                    lastShootTime = time;
+                    if (multiShot) {
+                        bullets.push({ x: player.x - 12, y: player.y - 24 });
+                        bullets.push({ x: player.x, y: player.y - 24 });
+                        bullets.push({ x: player.x + 12, y: player.y - 24 });
+                    } else {
+                        bullets.push({ x: player.x, y: player.y - 24 });
+                    }
+                }
+            }
+
+            // Update all game objects
+            function update(deltaTime) {
+                // Smooth player movement & rotation
+                if (keys['ArrowLeft']) {
+                    player.x -= player.speed;
+                    player.angle = Math.max(player.angle - 0.07, -0.3);
+                } else if (keys['ArrowRight']) {
+                    player.x += player.speed;
+                    player.angle = Math.min(player.angle + 0.07, 0.3);
+                } else {
+                    player.angle *= 0.85; // return to center rotation smoothly
+                }
+                player.x = Math.min(Math.max(player.size, player.x), W - player.size);
+
+                // Update bullets
+                for (let i = bullets.length - 1; i >= 0; i--) {
+                    bullets[i].y -= bulletSpeed;
+                    if (bullets[i].y < -20) bullets.splice(i, 1);
+                }
+
+                // Update enemies with easing movement
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    let e = enemies[i];
+                    e.easeY += 0.04 * e.speed;
+                    e.y += e.easeY;
+                    if (e.y > H + 40) enemies.splice(i, 1);
+                }
+
+                // Update buffs with pulsing glow
+                buffs.forEach(b => {
+                    b.y += b.speed;
+                    b.pulse += 0.1;
+                });
+                for (let i = buffs.length - 1; i >= 0; i--) {
+                    if (buffs[i].y > H + 30) buffs.splice(i, 1);
+                }
+
+                // Bullet-enemy collisions
+                for (let bi = bullets.length - 1; bi >= 0; bi--) {
+                    const b = bullets[bi];
+                    for (let ei = enemies.length - 1; ei >= 0; ei--) {
+                        const e = enemies[ei];
+                        let dx = b.x - e.x;
+                        let dy = b.y - e.y;
+                        let dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < e.size) {
+                            bullets.splice(bi, 1);
+                            enemies.splice(ei, 1);
+                            score += e.points;
+                            highScore = Math.max(score, highScore);
+                            localStorage.setItem('neonPlaneHighScore', highScore);
+                            explosions.push({
+                                x: e.x,
+                                y: e.y,
+                                radius: e.size * 2,
+                                alpha: 1,
+                            });
+                            break;
+                        }
+                    }
+                }
+
+                // Player-enemy collision
+                for (let e of enemies) {
+                    let dx = player.x - e.x;
+                    let dy = player.y - e.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < e.size + player.size / 1.8) {
+                        gameOver();
+                    }
+                }
+
+                // Player-buff collision
+                for (let i = buffs.length - 1; i >= 0; i--) {
+                    let b = buffs[i];
+                    let dx = player.x - b.x;
+                    let dy = player.y - b.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < b.size + player.size / 2) {
+                        buffs.splice(i, 1);
+                        multiShot = true;
+                        buffTimer = buffDurationFrames;
+                        break;
+                    }
+                }
+
+                // Buff timer countdown
+                if (multiShot) {
+                    buffTimer--;
+                    if (buffTimer <= 0) {
+                        multiShot = false;
+                    }
+                }
+
+                // Explosions fade
+                for (let i = explosions.length - 1; i >= 0; i--) {
+                    explosions[i].alpha -= 0.03;
+                    explosions[i].radius += 1.2;
+                    if (explosions[i].alpha <= 0) explosions.splice(i, 1);
+                }
+
+                // Spawn enemies
+                if (performance.now() - lastEnemySpawn > enemySpawnInterval) {
+                    spawnEnemy();
+                    lastEnemySpawn = performance.now();
+                    if (enemySpawnInterval > 400) enemySpawnInterval -= 10; // speed up spawn over time
+                }
+
+                // Spawn buffs
+                if (performance.now() - lastBuffSpawn > buffSpawnInterval) {
+                    spawnBuff();
+                    lastBuffSpawn = performance.now();
+                }
+            }
+
+            // Draw everything
+            function draw() {
+                // Clear with slight translucent to create subtle trails
+                ctx.fillStyle = 'rgba(0,0,0,0.15)';
+                ctx.fillRect(0, 0, W, H);
+
+                // Draw stars
+                for (const star of stars) {
+                    star.y += star.speed;
+                    if (star.y > H) star.y = 0;
+                    drawCircle(star.x, star.y, star.radius, `rgba(180,255,180,${star.alpha})`, false);
+                }
+
+                // Draw player with rotation
+                ctx.save();
+                ctx.translate(player.x, player.y);
+                ctx.rotate(player.angle);
+                drawTriangle(0, 0, player.size, 'lime');
+                ctx.restore();
+
+                // Draw bullets
+                bullets.forEach(b => drawTriangle(b.x, b.y, 6, 'aqua'));
+
+                // Draw enemies
+                enemies.forEach(e => drawTriangle(e.x, e.y, e.size, e.color, 'down'));
+
+                // Draw buffs with pulsing effect
+                buffs.forEach(b => {
+                    const pulse = 0.6 + 0.4 * Math.sin(b.pulse);
+                    ctx.globalAlpha = pulse;
+                    drawCircle(b.x, b.y, b.size, b.color);
+                    ctx.globalAlpha = 1;
+                });
+
+                // Draw explosions
+                explosions.forEach(ex => {
+                    ctx.beginPath();
+                    ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(0,255,0,${ex.alpha})`;
+                    ctx.lineWidth = 3;
+                    ctx.shadowColor = 'lime';
+                    ctx.shadowBlur = 15;
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                });
+
+                // Draw UI
+                drawText(`Score: ${score}`, 20, 34, 28);
+                drawText(`High Score: ${highScore}`, 20, 70, 18);
+
+                if (multiShot) {
+                    drawText('Multi-Shot ACTIVE!', W - 240, 40, 20, 'cyan');
+                }
+            }
+
+            // Game over handling
+            let gameRunning = true;
+            function gameOver() {
+                gameRunning = false;
+                drawText('GAME OVER', W / 2 - 90, H / 2 - 20, 48, 'red');
+                drawText(`Final Score: ${score}`, W / 2 - 100, H / 2 + 30, 28, 'white');
+                drawText('Press R/Space to Restart', W / 2 - 110, H / 2 + 70, 22, 'lime');
+            }
+
+            // Restart game
+            function restart() {
+                score = 0;
+                bullets.length = 0;
+                enemies.length = 0;
+                buffs.length = 0;
+                explosions.length = 0;
+                multiShot = false;
+                buffTimer = 0;
+                enemySpawnInterval = 900;
+                lastEnemySpawn = 0;
+                lastBuffSpawn = 0;
+                lastShootTime = 0;
+                player.x = W / 2;
+                player.angle = 0;
+                gameRunning = true;
+                loop(performance.now());
+            }
+
+            // Main loop
+            function loop(time) {
+                if (!gameRunning) return;
+                update(time);
+                autoShoot(time);
+                draw();
+                requestAnimationFrame(loop);
+            }
+
+            // Keyboard controls
+            window.addEventListener('keydown', (e) => {
+                keys[e.key] = true;
+                if (!gameRunning && (e.key === 'r' || e.key === 'R' || e.key === ' ' || e.code === 'Space')) {
+                    restart();
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                keys[e.key] = false;
+            });
+
+            // Touch controls for mobile: tap left/right half to move, tap anywhere to restart if game over
+            if (isMobile) {
+                let leftPressed = false;
+                let rightPressed = false;
+                function handleTouch(e) {
+                    if (!gameRunning) {
+                        restart();
+                        return;
+                    }
+                    const touches = e.touches || (e.changedTouches ? e.changedTouches : []);
+                    leftPressed = false;
+                    rightPressed = false;
+                    for (let i = 0; i < touches.length; i++) {
+                        const x = touches[i].clientX;
+                        if (x < window.innerWidth / 2) leftPressed = true;
+                        else rightPressed = true;
+                    }
+                    keys['ArrowLeft'] = leftPressed;
+                    keys['ArrowRight'] = rightPressed;
+                }
+                function clearTouch() {
+                    keys['ArrowLeft'] = false;
+                    keys['ArrowRight'] = false;
+                }
+                canvas.addEventListener('touchstart', handleTouch, { passive: false });
+                canvas.addEventListener('touchmove', handleTouch, { passive: false });
+                canvas.addEventListener('touchend', clearTouch, { passive: false });
+                canvas.addEventListener('touchcancel', clearTouch, { passive: false });
+                // Also allow tap anywhere to restart if game over
+                canvas.addEventListener('click', function () {
+                    if (!gameRunning) restart();
+                });
+            }
+
+            // Start the game loop
+            loop(performance.now());
+        })();
+    </script>
+
+</body>
+
+</html>

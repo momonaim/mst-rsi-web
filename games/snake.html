@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Snake Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: #0f0;
+        }
+
+        canvas {
+            background-color: #000;
+            border: 2px solid #0f0;
+            box-shadow: 0 0 20px #0f0;
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+
+        .scoreboard {
+            margin: 10px 0;
+            font-size: 1.2rem;
+            text-shadow: 0 0 6px #0f0;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 60px 60px 60px;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            width: 60px;
+            height: 60px;
+            background: #000;
+            border: 2px solid #0f0;
+            color: #0f0;
+            font-size: 1.5rem;
+            box-shadow: 0 0 10px #0f0;
+            text-align: center;
+            line-height: 60px;
+            border-radius: 8px;
+            user-select: none;
+        }
+
+        .invisible {
+            visibility: hidden;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="game" width="400" height="400"></canvas>
+    <div class="scoreboard">
+        Score: <span id="score">0</span> |
+        High Score: <span id="highscore">0</span>
+    </div>
+
+    <!-- Touch Controls -->
+    <div class="controls">
+        <div class="invisible"></div>
+        <div class="btn" id="up">↑</div>
+        <div class="invisible"></div>
+        <div class="btn" id="left">←</div>
+        <div class="btn" id="down">↓</div>
+        <div class="btn" id="right">→</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        const scoreEl = document.getElementById("score");
+        const highScoreEl = document.getElementById("highscore");
+
+        const tileSize = 20;
+        const tileCount = canvas.width / tileSize;
+        let snake = [{ x: 10, y: 10 }];
+        let direction = { x: 0, y: 0 };
+        let food = getRandomPosition();
+        let score = 0;
+        let speed = 150;
+        let highScore = localStorage.getItem("highscore") || 0;
+        highScoreEl.textContent = highScore;
+
+        let interval = setInterval(gameLoop, speed);
+
+        function getRandomPosition() {
+            return {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount),
+            };
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = "#0f05";
+            for (let i = 0; i < tileCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * tileSize, 0);
+                ctx.lineTo(i * tileSize, canvas.height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i * tileSize);
+                ctx.lineTo(canvas.width, i * tileSize);
+                ctx.stroke();
+            }
+        }
+
+        function drawCell(x, y, color, glow = color) {
+            ctx.fillStyle = color;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = glow;
+            ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
+            ctx.shadowBlur = 0;
+        }
+
+        function gameLoop() {
+            const newHead = {
+                x: snake[0].x + direction.x,
+                y: snake[0].y + direction.y,
+            };
+
+            if (
+                newHead.x < 0 || newHead.x >= tileCount ||
+                newHead.y < 0 || newHead.y >= tileCount ||
+                snake.some(seg => seg.x === newHead.x && seg.y === newHead.y)
+            ) {
+                crashEffect();
+                resetGame();
+                return;
+            }
+
+            snake.unshift(newHead);
+
+            if (newHead.x === food.x && newHead.y === food.y) {
+                eatEffect();
+                score++;
+                scoreEl.textContent = score;
+                food = getRandomPosition();
+
+                if (score % 5 === 0 && speed > 50) {
+                    speed -= 10;
+                    clearInterval(interval);
+                    interval = setInterval(gameLoop, speed);
+                }
+            } else {
+                snake.pop();
+            }
+
+            renderGame();
+        }
+
+        function renderGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            drawCell(food.x, food.y, "#f00", "#f00");
+            snake.forEach((s) => drawCell(s.x, s.y, "#0f0", "#0f0"));
+        }
+
+        function resetGame() {
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem("highscore", highScore);
+                highScoreEl.textContent = highScore;
+            }
+            score = 0;
+            scoreEl.textContent = score;
+            snake = [{ x: 10, y: 10 }];
+            direction = { x: 0, y: 0 };
+            food = getRandomPosition();
+            speed = 150;
+            clearInterval(interval);
+            interval = setInterval(gameLoop, speed);
+        }
+
+        function eatEffect() {
+            canvas.style.boxShadow = "0 0 25px #0f0, 0 0 40px #0f0";
+            setTimeout(() => {
+                canvas.style.boxShadow = "0 0 20px #0f0";
+            }, 100);
+        }
+
+        function crashEffect() {
+            canvas.style.boxShadow = "0 0 30px red";
+            document.body.style.backgroundColor = "darkred";
+            setTimeout(() => {
+                canvas.style.boxShadow = "0 0 20px #0f0";
+                document.body.style.backgroundColor = "#000";
+            }, 300);
+        }
+
+        window.addEventListener("keydown", e => {
+            switch (e.key) {
+                case "ArrowUp": if (direction.y === 0) direction = { x: 0, y: -1 }; break;
+                case "ArrowDown": if (direction.y === 0) direction = { x: 0, y: 1 }; break;
+                case "ArrowLeft": if (direction.x === 0) direction = { x: -1, y: 0 }; break;
+                case "ArrowRight": if (direction.x === 0) direction = { x: 1, y: 0 }; break;
+            }
+        });
+
+        document.getElementById("up").addEventListener("click", () => {
+            if (direction.y === 0) direction = { x: 0, y: -1 };
+        });
+        document.getElementById("down").addEventListener("click", () => {
+            if (direction.y === 0) direction = { x: 0, y: 1 };
+        });
+        document.getElementById("left").addEventListener("click", () => {
+            if (direction.x === 0) direction = { x: -1, y: 0 };
+        });
+        document.getElementById("right").addEventListener("click", () => {
+            if (direction.x === 0) direction = { x: 1, y: 0 };
+        });
+
+        renderGame();
+    </script>
+</body>
+
+</html>
