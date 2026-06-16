@@ -31,6 +31,13 @@ class EtudiantController extends Controller
         return response()->json(Etudiant::all());
     }
 
+    public function show(int $id)
+    {
+        $etudiant = Etudiant::findOrFail($id);
+        return response()->json($etudiant);
+    }
+
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -74,5 +81,10 @@ class EtudiantController extends Controller
         $etudiant->update($validated);
 
         return response()->json($etudiant);
+    }
+    public function destroy(Etudiant $etudiant)
+    {
+        $etudiant->delete();
+        return response()->json(null, 204);
     }
 }

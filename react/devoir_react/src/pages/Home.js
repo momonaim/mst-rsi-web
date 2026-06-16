@@ -78,6 +78,9 @@ export default function Home() {
                     </Link>
                 </li>
             </ul>
+            <footer className={styles.footer}>
+                &copy; 2025 | Réalisé par : Abdelmounim MOUADILI | MST-RSI
+            </footer>
         </div>
     );
 }

@@ -1,0 +1,25 @@
+{
+  "name": "exam",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.9.0",
+    "body-parser": "^2.2.0",
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "csv": "^6.3.11",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "mysql": "github:mysqljs/mysql",
+    "nodemon": "^3.1.10",
+    "react-dom": "^19.1.0"
+  }
+}

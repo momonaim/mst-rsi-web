@@ -18,10 +18,13 @@ const ImageGenerator = () => {
     };
 
     return (
-        <div style={{ textAlign: 'center', padding: '20px' }}>
-            <h1>Génération d'Images Aléatoires</h1>
-            <div>
-                <label htmlFor="num-images">Nombre d'images à afficher :</label>
+        <div style={styles.container}>
+            <h1 style={styles.title}> Génération d'Images Aléatoires</h1>
+
+            <div style={styles.controls}>
+                <label htmlFor="num-images" style={styles.label}>
+                    Nombre d'images :
+                </label>
                 <input
                     type="number"
                     id="num-images"
@@ -29,60 +32,99 @@ const ImageGenerator = () => {
                     onChange={(e) => setNumImages(Number(e.target.value))}
                     min="1"
                     max="20"
-                    style={{ margin: '10px', padding: '5px', width: '60px' }}
+                    style={styles.input}
                 />
-                <button onClick={generateImages} style={{ padding: '10px 20px', cursor: 'pointer' }}>
-                    Générer les images
+                <button onClick={generateImages} style={styles.button}>
+                    Générer
                 </button>
             </div>
 
-            <div className="images-container" style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', marginTop: '20px' }}>
+            <div style={styles.imageGrid}>
                 {images.map((imgSrc, index) => (
-                    <div
-                        key={index}
-                        className="image-item"
-                        style={{
-                            maxWidth: '300px',
-                            textAlign: 'center',
-                            borderRadius: '10px',
-                            overflow: 'hidden',
-                            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-                            transition: 'transform 0.3s ease, box-shadow 0.3s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.target.style.transform = 'scale(1.05)';
-                            e.target.style.boxShadow = '0 8px 12px rgba(0, 0, 0, 0.2)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.target.style.transform = 'scale(1)';
-                            e.target.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
-                        }}
-                    >
+                    <div key={index} style={styles.imageCard}>
                         <img
                             src={imgSrc}
-                            alt={`aléatoire ${index + 1}`}
-                            style={{ width: '100%', height: 'auto', borderBottom: '3px solid #eee' }}
+                            alt={`Aléatoire ${index + 1}`}
+                            style={styles.image}
                         />
-
-                        <p
-                            className="image-label"
-                            style={{
-                                backgroundColor: '#eee',
-                                padding: '10px',
-                                marginTop: '10px',
-                                fontSize: '16px',
-                                fontWeight: 'bold',
-                                color: '#333',
-                                borderRadius: '5px',
-                            }}
-                        >
-                            Image aléatoire {index + 1}
-                        </p>
+                        <p style={styles.caption}>Image aléatoire {index + 1}</p>
                     </div>
                 ))}
             </div>
         </div>
     );
+};
+
+const styles = {
+    container: {
+        padding: '40px 20px',
+        fontFamily: 'Arial, sans-serif',
+        maxWidth: '1200px',
+        margin: 'auto',
+        textAlign: 'center',
+    },
+    title: {
+        fontSize: '28px',
+        marginBottom: '30px',
+        color: '#333',
+    },
+    controls: {
+        marginBottom: '30px',
+        display: 'flex',
+        justifyContent: 'center',
+        gap: '10px',
+        flexWrap: 'wrap',
+        alignItems: 'center'
+    },
+    label: {
+        fontSize: '16px',
+        color: '#444',
+    },
+    input: {
+        padding: '8px 12px',
+        fontSize: '16px',
+        borderRadius: '6px',
+        border: '1px solid #ccc',
+        width: '70px',
+        textAlign: 'center',
+    },
+    button: {
+        padding: '10px 20px',
+        fontSize: '16px',
+        backgroundColor: '#007bff',
+        color: '#fff',
+        border: 'none',
+        borderRadius: '6px',
+        cursor: 'pointer',
+        transition: 'background-color 0.3s',
+    },
+    imageGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gap: '20px',
+        marginTop: '20px',
+    },
+    imageCard: {
+        backgroundColor: '#fff',
+        borderRadius: '10px',
+        boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+        overflow: 'hidden',
+        transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+    },
+    image: {
+        width: '100%',
+        height: 'auto',
+        display: 'block',
+        transition: 'transform 0.3s ease',
+    },
+    caption: {
+        backgroundColor: '#f0f0f0',
+        padding: '10px',
+        fontSize: '16px',
+        fontWeight: 'bold',
+        color: '#333',
+        margin: 0,
+    }
 };
 
 export default ImageGenerator;
